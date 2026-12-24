@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "Un rompicapo da ricamare, per il browser del telefono",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",
   "packageManager": "pnpm@10.25.0",
   "engines": {

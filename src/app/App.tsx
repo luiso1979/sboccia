@@ -4,6 +4,7 @@ import { Collection } from "./Collection.tsx";
 import { Guide } from "./Guide.tsx";
 import { Play } from "./Play.tsx";
 import { useRoute } from "./route.ts";
+import { setIdle } from "./version.ts";
 
 export function App() {
   const route = useRoute();
@@ -16,6 +17,9 @@ export function App() {
   useEffect(() => {
     document.title = title;
   }, [title]);
+  useEffect(() => {
+    setIdle(route.page === "collection");
+  }, [route.page]);
   switch (route.page) {
     case "play":
       return <Play key={route.id} id={route.id} />;

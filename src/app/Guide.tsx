@@ -12,8 +12,10 @@ import {
   type Layer,
 } from "../theme/embroidery.ts";
 import { Track, type Point } from "../theme/shapes.ts";
+import { Installing } from "./Advice.tsx";
 import { Drawing, type Draw } from "./Drawing.tsx";
 import { Icon } from "./Icon.tsx";
+import { useWay } from "./install.ts";
 import { to } from "./route.ts";
 import { nextLevel, useSave } from "./save.ts";
 
@@ -132,6 +134,7 @@ const ITEMS: readonly {
 
 export function Guide() {
   const next = nextLevel(useSave());
+  const way = useWay();
   const met = ITEMS.filter(({ from }) => from <= next);
   return (
     <main className="guide">
@@ -160,6 +163,7 @@ export function Guide() {
         mossa buona.
       </p>
       {met.length < ITEMS.length && <p>Il resto lo trovi andando avanti.</p>}
+      {way && <Installing way={way} />}
     </main>
   );
 }

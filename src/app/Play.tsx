@@ -37,9 +37,19 @@ export function Play({ id }: { id: LevelId }) {
     <main className="waiting">
       <BackLink />
       <p role="status">
-        {hasFailed
-          ? "Non riesco a preparare questo fiore. Ricarica la pagina."
-          : "Preparo i fili…"}
+        {hasFailed ? "Non riesco a preparare questo fiore." : "Preparo i fili…"}
+        {hasFailed && (
+          // on the home screen there is nothing else to load the page again
+          <button
+            type="button"
+            className="link"
+            onClick={() => {
+              location.reload();
+            }}
+          >
+            Riprova
+          </button>
+        )}
       </p>
     </main>
   );

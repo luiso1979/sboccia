@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { EDITION, type LevelId } from "../generator/garden.ts";
 import type { Find } from "../generator/level.ts";
 import type { Move } from "../rules/types.ts";
+import { carried, carry } from "./carried.ts";
 
 /** What stays on the phone. */
 export interface Save {
@@ -36,12 +37,12 @@ const BLANK: Save = {
   advised: false,
 };
 
-function read(): Save {
+function read(): Save | null {
   try {
     const stored = JSON.parse(
       localStorage.getItem(KEY) ?? "null",
     ) as Partial<Save> | null;
-    if (!stored || typeof stored !== "object") return BLANK;
+    if (!stored || typeof stored !== "object") return null;
     const save = { ...BLANK, ...stored };
     if (!Array.isArray(save.finds)) return { ...save, finds: [] };
     // the flowers done stay done, but the boards are others
@@ -49,11 +50,12 @@ function read(): Save {
       ? save
       : { ...save, edition: EDITION, finds: [], game: null };
   } catch {
-    return BLANK;
+    return null;
   }
 }
 
-let current = read();
+const found = read();
+let current = found ?? BLANK;
 const listeners = new Set<() => void>();
 
 export const getSave = (): Save => current;
@@ -71,9 +73,15 @@ export function update(change: (save: Save) => Partial<Save>): void {
 // another tab has played
 addEventListener("storage", (event) => {
   if (event.key !== KEY) return;
-  current = read();
+  current = read() ?? BLANK;
   for (const listener of listeners) listener();
 });
+
+// the first time on the home screen, the flowers done in Safari
+const garden = found ? null : carried();
+if (garden) update(() => garden);
+// Safari keeps the cookie for a week from the last time it was written
+carry(current);
 
 export const useSave = (): Save =>
   useSyncExternalStore((listener) => {
@@ -105,6 +113,7 @@ export function finish(id: LevelId, moves: number): void {
       ? { game: null, done: { ...done, [id]: best(done[id]) } }
       : { game: null, days: { ...days, [id]: best(days[id]) } };
   });
+  carry(current);
   // asks the browser not to throw the garden away
   void navigator.storage?.persist?.().catch(() => false);
 }

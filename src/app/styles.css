@@ -142,7 +142,7 @@ canvas {
 
 /* the advice takes some of the room of the flowers */
 .collection:has(.advice) {
-  --bed: min(28.7vw, (100dvh - var(--top) - var(--bottom) - 452px) / 4, 128px);
+  --bed: min(28.7vw, (100dvh - var(--top) - var(--bottom) - 458px) / 4, 128px);
 }
 
 .collection-head {
@@ -233,10 +233,20 @@ canvas {
   display: flex;
   align-items: flex-start;
   gap: 4px;
+  margin-bottom: 6px;
   padding: 10px 4px 10px 16px;
   border: 1.6px dashed rgb(34 55 79 / 0.55);
   border-radius: 12px;
   font-size: 16px;
+}
+
+/* a word in a sentence, but as large as a button for the thumb */
+.advice p .link,
+.guide p .link {
+  min-height: 0;
+  margin: -10px -6px;
+  padding: 10px 6px;
+  font-size: inherit;
 }
 
 /* ----------------------------------------------------------------- play */

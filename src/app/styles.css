@@ -1,0 +1,480 @@
+:root {
+  --cloth: #b7c5cd;
+  --ink: #22374f;
+  --linen: #f6f1e4;
+  --madder: #b23f2d;
+  /* one pixel of the drawings, a phone of 390 by 797 without its bars */
+  --u: min(100vw / 390, 100dvh / 797, 1.25px);
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+}
+
+body {
+  background-color: var(--cloth);
+  /* the weave: the same that is drawn on the hoop */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Cpath d='M0 1h4M0 3h4' stroke='%23fff' stroke-opacity='.13' stroke-width='.8'/%3E%3Cpath d='M1 0v4M3 0v4' stroke='%2322374f' stroke-opacity='.05' stroke-width='.8'/%3E%3C/svg%3E");
+  color: var(--ink);
+  font-family: Overlock, "Trebuchet MS", sans-serif;
+  font-size: 18px;
+  line-height: 1.35;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px dashed currentColor;
+  outline-offset: 3px;
+}
+
+canvas {
+  display: block;
+}
+
+/* ------------------------------------------------------------- controls */
+
+.round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition: opacity 0.2s;
+}
+
+.round:active {
+  background: rgb(34 55 79 / 0.1);
+}
+
+.round:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(100%, 334px);
+  height: max(48px, 56 * var(--u));
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--linen);
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+/* a line of running stitches */
+.button::after {
+  position: absolute;
+  inset: 6px;
+  border: 1.6px dashed rgb(246 241 228 / 0.62);
+  border-radius: 7px;
+  content: "";
+}
+
+.button:active {
+  background: #1a2b3f;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: underline dashed 1.3px;
+  text-underline-offset: 6px;
+  touch-action: manipulation;
+}
+
+/* ----------------------------------------------------------- collection */
+
+.collection {
+  --bed: min(28.7vw, (100dvh - var(--top) - var(--bottom) - 322px) / 4, 128px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 100dvh;
+  padding: calc(var(--top) + 14px) 16px calc(var(--bottom) + 14px);
+}
+
+/* the advice takes some of the room of the flowers */
+.collection:has(.advice) {
+  --bed: min(28.7vw, (100dvh - var(--top) - var(--bottom) - 452px) / 4, 128px);
+}
+
+.collection-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: min(100%, 420px);
+  text-align: center;
+}
+
+.collection-head h1 {
+  font-size: calc(38 * var(--u));
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.collection-head p {
+  margin-top: 2px;
+}
+
+.frieze {
+  width: min(330 * var(--u), 100%);
+}
+
+.frieze path {
+  fill: none;
+  stroke: var(--madder);
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
+
+.flowers {
+  display: grid;
+  grid-template-columns: repeat(3, var(--bed));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: unfold 0.35s ease-out;
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+  }
+}
+
+.flowers li {
+  display: grid;
+  place-items: center;
+  height: var(--bed);
+}
+
+.flowers a {
+  border-radius: 50%;
+}
+
+.flowers canvas {
+  width: calc(var(--bed) * 0.79);
+  height: calc(var(--bed) * 0.79);
+}
+
+.flowers .on-the-hoop canvas {
+  width: calc(var(--bed) * 1.25);
+  height: calc(var(--bed) * 1.25);
+  margin: calc(var(--bed) * -0.125);
+}
+
+.flowers a:active canvas {
+  transform: scale(0.96);
+}
+
+.collection-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 420px);
+}
+
+.collection-foot nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.advice {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 4px 10px 16px;
+  border: 1.6px dashed rgb(34 55 79 / 0.55);
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+/* ----------------------------------------------------------------- play */
+
+.play {
+  position: fixed;
+  inset: var(--top) 0 var(--bottom);
+  overflow: hidden;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  max-width: 940px;
+  margin: 0 auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage canvas,
+.scene-hoop {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.scene-ring {
+  will-change: transform;
+}
+
+.play-head {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  height: 46px;
+  padding: 0 60px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.play-head > * {
+  pointer-events: auto;
+}
+
+.play-head h1 {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 32px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.play-head p {
+  font-size: 17px;
+  line-height: 21px;
+  text-wrap: balance;
+}
+
+.play-head p .link {
+  min-height: 24px;
+  padding: 0 4px;
+}
+
+.back {
+  position: absolute;
+  top: 1px;
+  left: 8px;
+}
+
+.round.is-thinking {
+  animation: think 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes think {
+  to {
+    opacity: 0.35;
+  }
+}
+
+.round.is-urged {
+  background: var(--ink);
+  color: var(--linen);
+}
+
+.waiting {
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+}
+
+.waiting .back,
+.guide .back {
+  top: calc(var(--top) + 3px);
+}
+
+/* --------------------------------------------------------- flower done */
+
+.scene-front,
+.scene-back,
+.play-head {
+  transition: opacity 0.45s;
+}
+
+.is-over .scene-front,
+.is-over .scene-back,
+.is-over .play-head h1,
+.is-over .play-head p {
+  opacity: 0;
+}
+
+.is-over .scene-hoop {
+  transition: transform 0.85s cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+.bloomed {
+  position: absolute;
+  inset: 48px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 28px 14px;
+  text-align: center;
+}
+
+.slot {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  /* room for the needle that sticks out of the hoop */
+  margin-bottom: calc(46 * var(--u));
+}
+
+.bloomed > :not(.slot),
+.needle {
+  animation: unfold 0.6s 0.45s ease-out backwards;
+}
+
+.needle {
+  position: absolute;
+  overflow: visible;
+}
+
+.bloomed h1 {
+  font-size: calc(48 * var(--u));
+  font-weight: 900;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.bloomed p {
+  margin: 8px 0 calc(26 * var(--u));
+  font-size: 19px;
+  text-wrap: balance;
+}
+
+.bloomed nav {
+  display: flex;
+  gap: 28px;
+  margin-top: 8px;
+}
+
+/* ---------------------------------------------------------------- guide */
+
+.guide {
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(var(--top) + 6px) 24px calc(var(--bottom) + 32px);
+}
+
+.guide .back {
+  position: sticky;
+  margin-left: -16px;
+}
+
+.guide h1 {
+  margin: 6px 0 10px;
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.guide ul {
+  margin: 20px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide li {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 0;
+}
+
+.guide li canvas {
+  width: 92px;
+  height: 92px;
+}
+
+.guide h2 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.guide p + p {
+  margin-top: 12px;
+}
+
+/* a phone on its side: the collection scrolls */
+@media (max-height: 460px) {
+  .collection {
+    --bed: min(28.7vw, 104px);
+    gap: 14px;
+  }
+
+  .collection-head h1 {
+    font-size: 30px;
+  }
+
+  .frieze {
+    width: 330px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

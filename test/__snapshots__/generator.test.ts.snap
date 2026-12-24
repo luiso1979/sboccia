@@ -1,0 +1,15 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`levels > never change 1`] = `
+{
+  "1": "caaf5f6a",
+  "12": "bc40b8b2",
+  "150": "e9dc5594",
+  "2026-12-24": "f60dfadb",
+  "24": "f9c034ce",
+  "36": "259ff653",
+  "48": "c2f6b76d",
+  "60": "5962482c",
+  "72": "86e4ee9a",
+}
+`;

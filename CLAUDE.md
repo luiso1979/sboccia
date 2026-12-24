@@ -2,8 +2,7 @@
 
 Rompicapo per il browser del telefono: i fili passano dal tavolo ai rocchetti, dai rocchetti al telaio, dal telaio ai petali di un fiore. Livelli infiniti, creati dal loro numero e sempre risolvibili. Regole del gioco e indirizzi utili sono in `README.md`.
 
-- Proposta di gioco: https://claude.ai/artifact/J2Z8GwnJukasbbCs9LCHFE
-- Grafica scelta: Ricamo, la prima riga di https://claude.ai/artifact/XvUzTtEFittAEcZexJJ18e
+Online su https://luiso1979.github.io/sboccia/: ogni push su `main` va in pubblico.
 
 ## Principi
 
@@ -12,7 +11,8 @@ Rompicapo per il browser del telefono: i fili passano dal tavolo ai rocchetti, d
 3. **Le regole non sanno nulla della grafica.** L'esito di una mossa è già deciso quando l'animazione parte. `game/scene.ts` racconta soltanto.
 4. **Una sola misura.** Una casella, un giro, un posto, un petalo. Nessun numero sullo schermo di gioco.
 5. **Niente timer, niente vite, annulla sempre.**
-6. **Tutto in casa.** Nessuna richiesta ad altri siti, nessun CDN. Percorsi relativi, perché il gioco può stare in una sottocartella.
+6. **Tutto in casa.** Nessuna richiesta ad altri siti, nessun CDN. Percorsi relativi, perché il gioco può stare in una sottocartella. L'unico indirizzo completo è quello di `og:image` in `index.html`: se il gioco cambia sito, cambia anche lui.
+7. **Funziona senza rete.** Tutto ciò che serve per giocare deve finire nella scorta del service worker (`globPatterns` in `vite.config.ts`).
 
 ## Convenzioni
 
@@ -24,15 +24,19 @@ Rompicapo per il browser del telefono: i fili passano dal tavolo ai rocchetti, d
 
 ## Dove mettere le mani
 
-| Per cambiare                                                  | File                                                                                                                                                                                                |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Quanto è difficile un livello, che cosa introduce un capitolo | `generator/plan.ts`, poi `pnpm curve` per vedere l'effetto                                                                                                                                          |
-| Come si sceglie tra i tavoli possibili                        | `generator/level.ts`                                                                                                                                                                                |
-| Forme dei fiori                                               | `RECIPES` in `generator/flower.ts`                                                                                                                                                                  |
-| Nomi di fiori, varietà e capitoli                             | `generator/names.ts`                                                                                                                                                                                |
-| Un ostacolo nuovo                                             | `rules/types.ts` e `rules/game.ts`, `solver/solver.ts`, `hinder` in `generator/deal.ts`, disegno in `theme/embroidery.ts`, lezione in `generator/plan.ts` e `app/words.ts`, voce in `app/Guide.tsx` |
-| Animazioni                                                    | una `Act` per mossa in `game/scene.ts`: `seek(t)` mette tutto com'è dopo `t` millisecondi, così la stessa funzione va avanti e, per l'annulla, indietro                                             |
-| Come si disegna una partita                                   | `game/hoop.ts` (legno, petali, anello) e `game/front.ts` (rocchetti, fili, ago), con i punti di `theme/embroidery.ts`                                                                               |
+| Per cambiare                                                    | File                                                                                                                                                                                                |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Quanto è difficile un livello, che cosa introduce un capitolo   | `generator/plan.ts`, poi `pnpm curve` per vedere l'effetto                                                                                                                                          |
+| Come si sceglie tra i tavoli possibili                          | `generator/level.ts`                                                                                                                                                                                |
+| Forme dei fiori                                                 | `RECIPES` in `generator/flower.ts`                                                                                                                                                                  |
+| Nomi di fiori, varietà e capitoli                               | `generator/names.ts`                                                                                                                                                                                |
+| Un ostacolo nuovo                                               | `rules/types.ts` e `rules/game.ts`, `solver/solver.ts`, `hinder` in `generator/deal.ts`, disegno in `theme/embroidery.ts`, lezione in `generator/plan.ts` e `app/words.ts`, voce in `app/Guide.tsx` |
+| Animazioni                                                      | una `Act` per mossa in `game/scene.ts`: `seek(t)` mette tutto com'è dopo `t` millisecondi, così la stessa funzione va avanti e, per l'annulla, indietro                                             |
+| Come si disegna una partita                                     | `game/hoop.ts` (legno, petali, anello) e `game/front.ts` (rocchetti, fili, ago), con i punti di `theme/embroidery.ts`                                                                               |
+| PWA: manifesto, icone, immagini della finestra di installazione | `vite.config.ts` e `public/`; le schermate in `public/shots/` sono vere (390 × 780 a 2x) e vanno rifatte se cambia la grafica                                                                       |
+| Come si propone l'installazione                                 | `app/install.ts` e `app/Advice.tsx`                                                                                                                                                                 |
+| Quando entra una versione nuova                                 | `app/version.ts`                                                                                                                                                                                    |
+| Che cosa passa da Safari alla schermata Home                    | `app/carried.ts`                                                                                                                                                                                    |
 
 ## Comandi
 

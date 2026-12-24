@@ -1,5 +1,9 @@
 # Sboccia
 
+[![Sboccia, un rompicapo da ricamare](public/shots/cover.jpg)](https://luiso1979.github.io/sboccia/)
+
+**Si gioca qui: https://luiso1979.github.io/sboccia/**
+
 Un rompicapo da ricamare, per il browser del telefono. Tiri fuori i fili da un groviglio, li riordini sui rocchetti e con quelli fai sbocciare un fiore, petalo per petalo. I livelli non finiscono: ogni fiore nasce dal suo numero.
 
 ## Come si gioca
@@ -60,9 +64,18 @@ pnpm dev
 | `pnpm typecheck`, `pnpm lint`, `pnpm format` | Il solito                                                                                            |
 | `pnpm curve 1 72`                            | Crea i livelli da 1 a 72 e stampa quanto sono difficili                                              |
 
-Per installarlo sulla schermata Home e giocare senza rete serve HTTPS.
-
 Si arriva a qualunque fiore dall'indirizzo, anche senza aver fatto quelli prima: `#/fiore/200`, `#/giorno` (il fiore del giorno, uguale per tutti), `#/giorno/2026-12-24`. `#/capitolo/3` apre un capitolo già raggiunto.
+
+## Online e sulla schermata Home
+
+Ogni push su `main` passa controlli e test e va online da solo su GitHub Pages (`.github/workflows/pages.yml`).
+
+È una PWA: installata si apre a tutto schermo e, dopo la prima volta, funziona senza rete.
+
+- **Android e computer, con Chrome o Edge.** Il gioco propone di installarsi dopo tre fiori; si può fare anche prima, dal menu del browser o da «Come si gioca».
+- **iPhone e iPad.** Condividi, poi Aggiungi alla schermata Home. L'app installata parte con una memoria sua, separata da Safari: i fiori già fatti la raggiungono con un cookie, da iOS 17.2 in poi.
+
+Una versione nuova si scarica in silenzio ed entra quando si è nella raccolta, non a metà di un fiore.
 
 ## Com'è fatto
 

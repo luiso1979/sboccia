@@ -1,0 +1,80 @@
+# Sboccia
+
+Un rompicapo da ricamare, per il browser del telefono. Tiri fuori i fili da un groviglio, li riordini sui rocchetti e con quelli fai sbocciare un fiore, petalo per petalo. I livelli non finiscono: ogni fiore nasce dal suo numero.
+
+## Come si gioca
+
+Il filo fa sempre la stessa strada, dal basso verso l'alto, e i gesti sono due: trascinare e toccare.
+
+1. **Tavolo.** Trascini un filo per un capo fino a un'asola. Il corpo lo segue e non passa sopra gli altri fili.
+2. **Rocchetti.** Il filo si avvolge in cima. Quello in cima si può spostare su un altro rocchetto, se ci sta: due fili uguali uno sull'altro diventano uno.
+3. **Telaio.** Un rocchetto di un colore solo, toccato, manda il suo filo sul telaio.
+4. **Fiore.** Il filo riempie i petali del suo colore, dal cuore verso fuori. Un petalo si apre solo quando sono pieni quelli su cui poggia.
+
+Un tratto di filo vale una casella sul tavolo, un giro sul rocchetto (12 in tutto), un posto sul telaio (da 12 a 18) e un petalo. Niente tempo, niente vite, annulla senza limiti (tenuto premuto torna all'inizio). Il punto di domanda mostra una mossa buona, o dice di quanto tornare indietro.
+
+## I livelli
+
+Il livello 57 è lo stesso per tutti e per sempre, e non sta scritto da nessuna parte. Dal numero si ricava il fiore, poi si distribuiscono i fili a caso finché ci sono abbastanza tavoli da confrontare: il risolutore scarta quelli che non si possono finire, misura gli altri e tiene il più vicino alla difficoltà voluta.
+
+| Capitolo     | Si aggiunge                                                                                          |
+| ------------ | ---------------------------------------------------------------------------------------------------- |
+| 1. Germogli  | Telaio e fiore: conta solo l'ordine                                                                  |
+| 2. Rugiada   | I rocchetti misti                                                                                    |
+| 3. Radici    | Il tavolo                                                                                            |
+| 4. Innesti   | I capi sfilacciati, che non passano dalle asole: si tira l'altro capo o si lega il filo a uno uguale |
+| 5. Giardino  | Asole colorate, bottoni, fili velati                                                                 |
+| dal 6 in poi | Tutto insieme, un sesto colore e tavoli sempre più fitti                                             |
+
+La difficoltà è misurata: quante volte su cento arriva in fondo uno che gioca con buon senso ma non pensa mai alla mossa dopo e non torna indietro. Medie per capitolo, sui primi mille livelli (tutti creati e rigiocati fino in fondo con le regole del gioco):
+
+| Livelli | Petali | Mosse, almeno | Finiti senza pensarci | L'ultimo del capitolo |
+| ------- | ------ | ------------- | --------------------- | --------------------- |
+| 1-12    | 28     | 5             | 64%                   | 32%                   |
+| 13-24   | 28     | 9             | 58%                   | 16%                   |
+| 25-36   | 28     | 10            | 56%                   | 12%                   |
+| 37-48   | 31     | 11            | 47%                   | 13%                   |
+| 49-60   | 31     | 12            | 45%                   | 9%                    |
+| 61-72   | 37     | 13            | 20%                   | 9%                    |
+| 133-144 | 43     | 16            | 13%                   | 3%                    |
+| 241-252 | 45     | 16            | 8%                    | 3%                    |
+| 481-492 | 48     | 17            | 7%                    | 2%                    |
+| 985-996 | 47     | 16            | 6%                    | 2%                    |
+
+I livelli sono infiniti, la difficoltà no: lo schermo di un telefono tiene al massimo una sessantina di petali, otto fili sul tavolo e quattro rocchetti. Cresce in fretta fino al livello 250 circa, poi quasi si ferma.
+
+## Provarlo
+
+```bash
+pnpm install
+pnpm dev
+```
+
+`pnpm dev` risponde anche in rete locale: dal telefono apri l'indirizzo che stampa.
+
+| Comando                                      | A cosa serve                                                                                         |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `pnpm build`                                 | Costruisce `dist/`: file statici, percorsi relativi, va bene in qualunque cartella di qualunque sito |
+| `pnpm preview`                               | Prova la versione costruita                                                                          |
+| `pnpm test`                                  | Regole, risolutore, generatore, trascinamento, impaginazione                                         |
+| `pnpm typecheck`, `pnpm lint`, `pnpm format` | Il solito                                                                                            |
+| `pnpm curve 1 72`                            | Crea i livelli da 1 a 72 e stampa quanto sono difficili                                              |
+
+Per installarlo sulla schermata Home e giocare senza rete serve HTTPS.
+
+Si arriva a qualunque fiore dall'indirizzo, anche senza aver fatto quelli prima: `#/fiore/200`, `#/giorno` (il fiore del giorno, uguale per tutti), `#/giorno/2026-12-24`. `#/capitolo/3` apre un capitolo già raggiunto.
+
+## Com'è fatto
+
+```
+src/
+  rules/      le regole, senza grafica: stato, mosse, percorsi sul tavolo
+  solver/     la soluzione più corta, quanto è facile, i suggerimenti
+  generator/  fiori, nomi, piani di difficoltà, livelli
+  theme/      Ricamo: tinte, punti, telaio, rocchetti
+  game/       una partita sullo schermo: dita, animazioni, suoni
+  worker/     il generatore e i suggerimenti, fuori dal filo principale
+  app/        schermate React, salvataggi, testi
+```
+
+Il carattere è [Overlock](https://fonts.google.com/specimen/Overlock) di Dario Manuel Muhafara (SIL OFL), servito da qui. Suoni, icone e fiori li disegna il codice.

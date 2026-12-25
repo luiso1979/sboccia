@@ -5,7 +5,7 @@ import { deal } from "./deal.ts";
 import { Dice } from "./dice.ts";
 import type { Flower } from "./flower.ts";
 import { flowerOf, planFor, seedOf, type LevelId } from "./garden.ts";
-import { soften, type Plan } from "./plan.ts";
+import { soften, TAUGHT_LEVELS, type Plan } from "./plan.ts";
 
 export interface Level {
   readonly id: LevelId;
@@ -29,6 +29,8 @@ const ENOUGH = 14;
 const PATIENCE = 60;
 /** Attempts before the plan is made easier. */
 const STUBBORN = 400;
+/** Attempts with the same obstacles, where there are others to try. */
+const TAKE = 30;
 /** Games of the careless player that measures how easy a board is. */
 const GAMES = 160;
 /** Close enough to the wanted ease to stop looking: see `gap`. */
@@ -43,8 +45,18 @@ const NUDGES: readonly (readonly [seats: number, threads: number])[] = [
   [0, -1],
 ];
 
+/** Where wins are rare only what makes a board harder is worth a try. */
+const HARDER: typeof NUDGES = [
+  [0, 0],
+  [-2, 1],
+  [-2, 0],
+  [-2, 2],
+  [0, 1],
+];
+
 function planOfAttempt(plan: Plan, attempt: number): Plan {
-  const [seats, threads] = NUDGES[attempt % NUDGES.length]!;
+  const nudges = plan.ease < 1 ? HARDER : NUDGES;
+  const [seats, threads] = nudges[attempt % nudges.length]!;
   const soft = soften(plan, Math.floor(attempt / STUBBORN));
   return {
     ...soft,
@@ -58,7 +70,8 @@ function dealAttempt(
   attempt: number,
 ): { board: Board | null; dice: Dice } {
   const dice = new Dice(...seedOf(id), 0xb0a, attempt);
-  const plan = planOfAttempt(planFor(id), attempt);
+  const take = Math.floor(attempt / TAKE);
+  const plan = planOfAttempt(planFor(id, take), attempt);
   return { board: deal(dice, flowerOf(id).petals, plan), dice };
 }
 
@@ -67,10 +80,19 @@ export function levelFrom(id: LevelId, { attempt, par }: Find): Level | null {
   return board && { id, flower: flowerOf(id), board, par };
 }
 
+/** Boards dealt before taking the best so far, when looking far and wide. */
+const LONG_PATIENCE = 300;
+/** Wins to wait for before trusting how rare they are. */
+const WINS = 10;
+/** Games at first: enough to see most of the boards that are too easy. */
+const GLANCE = 250;
+/** Close enough, when wins are that rare. */
+const NEAR = 1.6;
+
 /** Distance between two rates: 2% and 4% differ like 40% and 57%. */
-function gap(a: number, b: number): number {
+function gap(a: number, b: number, least = 0.004): number {
   const odds = (rate: number): number => {
-    const p = Math.min(Math.max(rate, 0.004), 0.996);
+    const p = Math.min(Math.max(rate, least), 0.996);
     return p / (1 - p);
   };
   return odds(a) > odds(b) ? odds(a) / odds(b) : odds(b) / odds(a);
@@ -88,7 +110,8 @@ export interface Survey extends Find {
  */
 export function findLevel(id: LevelId): Survey {
   const plan = planFor(id);
-  let best: { attempt: number; ease: number; moves: number } | null = null;
+  if (typeof id === "number" && id > TAUGHT_LEVELS) return findRare(id, plan);
+  let best: Candidate | null = null;
   let bestGap = Infinity;
   let solved = 0;
   let dealt = 0;
@@ -111,12 +134,82 @@ export function findLevel(id: LevelId): Survey {
       bestGap = distance;
     }
   }
-  const { attempt, ease, moves } = best;
+  return finish(id, best, dealt, solved);
+}
+
+interface Candidate {
+  readonly attempt: number;
+  readonly ease: number;
+  readonly moves: number;
+}
+
+function finish(
+  id: LevelId,
+  { attempt, ease, moves }: Candidate,
+  dealt: number,
+  solved: number,
+): Survey {
   const board = dealAttempt(id, attempt).board!;
   const shortest = new Solver(board, start(board)).solve(40000);
   const par = shortest.status === "solved" ? shortest.moves.length : moves;
   return { attempt, par, ease, dealt, solved };
 }
+
+/**
+ * The same for boards that a careless player hardly ever finishes. Most are
+ * far too easy and a few games tell; only the promising ones are solved and
+ * played as many times as it takes.
+ */
+function findRare(id: LevelId, plan: Plan): Survey {
+  const wanted = plan.ease / 100;
+  let best: Candidate | null = null;
+  let bestGap = Infinity;
+  let solved = 0;
+  let dealt = 0;
+  for (
+    let attempt = 0;
+    !best || (dealt < LONG_PATIENCE && bestGap > NEAR);
+    attempt++
+  ) {
+    const { board, dice } = dealAttempt(id, attempt);
+    if (!board) continue;
+    dealt++;
+    const solver = new Solver(board, start(board));
+    let games = GLANCE;
+    let wins = solver.casualWins(games, dice.next) * games;
+    // when even the best so far is nearer there is no need to know more
+    if (
+      isTooEasy(wins, games, wanted) &&
+      gap(wins / games, wanted, 1e-5) >= bestGap
+    )
+      continue;
+    const { status, moves } = solver.solve(8000, 1.25);
+    if (status !== "solved" || !isWorthPlaying(board, plan, moves)) continue;
+    solved++;
+    while (
+      games * wanted < WINS &&
+      !isTooEasy(wins, games, wanted) &&
+      !isTooHard(wins, games, wanted)
+    ) {
+      wins += solver.casualWins(games, dice.next) * games;
+      games *= 2;
+    }
+    const ease = wins / games;
+    const distance = gap(ease, wanted, 1e-5);
+    if (distance < bestGap) {
+      best = { attempt, ease, moves: moves.length };
+      bestGap = distance;
+    }
+  }
+  return finish(id, best, dealt, solved);
+}
+
+/** Even with some bad luck in the count, wins are more than wanted. */
+const isTooEasy = (wins: number, games: number, wanted: number): boolean =>
+  wins - 1.5 * Math.sqrt(wins) > 1.5 * wanted * games;
+
+const isTooHard = (wins: number, games: number, wanted: number): boolean =>
+  wins + 1.5 * Math.sqrt(wins + 1) < 0.65 * wanted * games;
 
 /** Leaves out boards where some part of the game would have nothing to do. */
 function isWorthPlaying(

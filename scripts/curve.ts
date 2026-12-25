@@ -26,14 +26,23 @@ for (let id = from; id <= to; id += step) {
   const find = findLevel(id);
   const time = performance.now() - began;
   const { flower, board, par } = levelFrom(id, find)!;
-  const plan = planFor(id);
+  const { threads, eyelets } = board;
+  const both = threads.filter((t) => t.frayed.every(Boolean)).length;
+  const counts = {
+    frayed: threads.filter((t) => t.frayed.includes(true)).length - both,
+    knots: both,
+    colorEyelets: eyelets.filter((e) => e.color !== null).length,
+    buttons: threads.filter((t) => t.button !== null).length,
+    veils: threads.filter((t) => t.veiled).length,
+  };
   const { status } = new Solver(board, start(board)).solve(200_000, 1.25);
   if (status !== "solved") failures++;
   const obstacles = Object.entries(OBSTACLES).flatMap(([key, name]) => {
-    const count = plan[key as keyof typeof OBSTACLES];
+    const count = counts[key as keyof typeof OBSTACLES];
     return count ? [`${count} ${name}`] : [];
   });
-  const percent = (rate: number): string => `${rate.toFixed(1)}%`.padStart(6);
+  const percent = (rate: number): string =>
+    `${rate < 1 ? rate.toFixed(3) : rate.toFixed(1)}%`.padStart(6);
   console.log(
     String(id).padStart(7),
     ` ${flower.name.padEnd(24)}`,
@@ -41,7 +50,7 @@ for (let id = from; id <= to; id += step) {
     `${board.spools.flat().length}+${board.threads.length}`.padStart(6),
     String(board.hoopSeats).padStart(6),
     String(par).padStart(6),
-    `${percent(find.ease * 100)} (${percent(plan.ease)})`,
+    `${percent(find.ease * 100)} (${percent(planFor(id).ease)})`,
     `${time.toFixed(0)} ms`.padStart(8),
     status === "solved" ? "" : "NON RISOLTO",
     obstacles.join(", "),

@@ -6,7 +6,13 @@ import {
   type Symmetry,
 } from "./flower.ts";
 import { CHAPTERS, NAMES, VARIETIES } from "./names.ts";
-import { PER_CHAPTER, planOf, planOfDay, type Plan } from "./plan.ts";
+import {
+  PER_CHAPTER,
+  planOf,
+  planOfDay,
+  TAUGHT_LEVELS,
+  type Plan,
+} from "./plan.ts";
 
 /*
  * The flowers alone, without the levels: quick enough to draw a whole chapter
@@ -21,16 +27,22 @@ export type LevelId = number | string;
  * in making them changes them all: raise this when it happens on purpose, so
  * that what is saved about the old ones is not taken for the new.
  */
-export const EDITION = 1;
+export const EDITION = 2;
+/** Where every random choice starts from: it has never changed. */
+const SEED = 1;
+
+/** The second edition made the levels after the first five chapters harder. */
+export const isSameSince = (edition: number, id: LevelId): boolean =>
+  edition === EDITION || typeof id === "string" || id <= TAUGHT_LEVELS;
 
 export const seedOf = (id: LevelId): readonly number[] =>
   typeof id === "number"
-    ? [EDITION, 1, id]
-    : [EDITION, 2, ...id.split("-").map(Number)];
+    ? [SEED, 1, id]
+    : [SEED, 2, ...id.split("-").map(Number)];
 
-export const planFor = (id: LevelId): Plan =>
+export const planFor = (id: LevelId, take = 0): Plan =>
   typeof id === "number"
-    ? planOf(id)
+    ? planOf(id, take)
     : planOfDay(new Dice(...seedOf(id), 0x9a7));
 
 /** One thread to spare, so that there is more than one way to cut them. */
@@ -89,7 +101,7 @@ function nameThem(
         const key = Number(symmetry) as Symmetry;
         used.set(key, (used.get(key) ?? 0) + 1);
       }
-  const dice = new Dice(EDITION, 3, chapter);
+  const dice = new Dice(SEED, 3, chapter);
   const varieties = dice.shuffle(VARIETIES);
   const lists = new Map(
     ([5, 6, 7, 8] as const).map((symmetry) => [

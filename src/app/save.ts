@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { EDITION, type LevelId } from "../generator/garden.ts";
+import { EDITION, isSameSince, type LevelId } from "../generator/garden.ts";
 import type { Find } from "../generator/level.ts";
 import type { Move } from "../rules/types.ts";
 import { carried, carry } from "./carried.ts";
@@ -45,10 +45,15 @@ function read(): Save | null {
     if (!stored || typeof stored !== "object") return null;
     const save = { ...BLANK, ...stored };
     if (!Array.isArray(save.finds)) return { ...save, finds: [] };
-    // the flowers done stay done, but the boards are others
-    return save.edition === EDITION
-      ? save
-      : { ...save, edition: EDITION, finds: [], game: null };
+    // the flowers done stay done, even where the boards are others
+    const isSame = ({ id }: { id: LevelId }): boolean =>
+      isSameSince(save.edition, id);
+    return {
+      ...save,
+      edition: EDITION,
+      finds: save.finds.filter(isSame),
+      game: save.game && isSame(save.game) ? save.game : null,
+    };
   } catch {
     return null;
   }

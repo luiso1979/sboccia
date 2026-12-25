@@ -7,7 +7,7 @@ Online su https://luiso1979.github.io/sboccia/: ogni push su `main` va in pubbli
 ## Principi
 
 1. **Ogni livello si può finire.** `findLevel` tiene solo tavoli che il risolutore ha portato in fondo. Se cambi una regola in `rules/`, cambia anche `solver/solver.ts`, che la riscrive con i numeri per essere veloce: `test/solver.test.ts` confronta i due provando tutte le mosse.
-2. **Un livello è lo stesso per tutti, per sempre.** Tutto ciò che partecipa a crearlo (`rules/`, `solver/`, `generator/`) usa solo `Dice` e numeri esatti: niente `Math.random`, `Date`, `Math.sin` o simili nelle decisioni, niente limiti di tempo, solo conteggi. Il test «never change» se ne accorge. Se il cambiamento è voluto, alza `EDITION` in `generator/garden.ts` e aggiorna le impronte con `pnpm test -u`: i fiori fatti restano, le partite a metà no.
+2. **Un livello è lo stesso per tutti, per sempre.** Tutto ciò che partecipa a crearlo (`rules/`, `solver/`, `generator/`) usa solo `Dice` e numeri esatti: niente `Math.random`, `Date`, `Math.sin` o simili nelle decisioni, niente limiti di tempo, solo conteggi. Il test «never change» se ne accorge. Se il cambiamento è voluto, alza `EDITION` in `generator/garden.ts` e aggiorna le impronte con `pnpm test -u` e di' in `isSameSince` quali livelli non sono cambiati: i fiori fatti restano sempre, le partite a metà solo in quelli. Poi `pnpm ready`, che riscrive `generator/ready.ts` con i primi mille livelli già cercati: ci mette mezz'ora, ma risparmia l'attesa ai telefoni.
 3. **Le regole non sanno nulla della grafica.** L'esito di una mossa è già deciso quando l'animazione parte. `game/scene.ts` racconta soltanto.
 4. **Una sola misura.** Una casella, un giro, un posto, un petalo. Nessun numero sullo schermo di gioco.
 5. **Niente timer, niente vite, annulla sempre.**
@@ -40,4 +40,4 @@ Online su https://luiso1979.github.io/sboccia/: ogni push su `main` va in pubbli
 
 ## Comandi
 
-`pnpm dev`, `pnpm build`, `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm curve [da] [a] [passo]`.
+`pnpm dev`, `pnpm build`, `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm curve [da] [a] [passo]`, `pnpm ready [livelli]`.

@@ -162,6 +162,32 @@ const TAUGHT: readonly Plan[] = [
   table(43, 5, 5, 7, 8, { veils: 3, colorEyelets: 1, frayed: 1 }),
 ];
 
+/** Levels of the first five chapters, which teach the game. */
+export const TAUGHT_LEVELS = TAUGHT.length;
+
+/** Chapters after those before the difficulty is all there: level 500. */
+const CLIMB = 36;
+
+/** From `first`, multiplied at every chapter; exact on every device. */
+function climb(first: number, factor: number, chapter: number): number {
+  let ease = first;
+  for (let i = Math.min(chapter, CLIMB); i > 0; i--) ease *= factor;
+  return ease;
+}
+
+/**
+ * How easy a level is after the first five chapters. Each starts with a
+ * breath, then goes down from `top` to `bottom`: from 25% to 9% in the first,
+ * from 0.1% to 0.01% from level 500 on.
+ */
+function easeOf(chapter: number, step: number): number {
+  if (step === 0) return climb(32, 0.90823, chapter);
+  const top = climb(25, 0.85782, chapter);
+  const bottom = climb(9, 0.82781, chapter);
+  const left = (PER_CHAPTER - 1 - step) / (PER_CHAPTER - 2);
+  return bottom + (top - bottom) * left * left;
+}
+
 /** Grows with x and never reaches 1; exact on every device. */
 const towards = (x: number, half: number): number => x / (x + half);
 
@@ -173,28 +199,31 @@ const OBSTACLES = [
   "veils",
 ] as const;
 
-/** From the sixth chapter on everything mixes, harder and harder. */
-function endless(level: number): Plan {
+/**
+ * From the sixth chapter on everything mixes, harder and harder. The `take` is
+ * another go at the same level: same flower, other obstacles.
+ */
+function endless(level: number, take: number): Plan {
   const beyond = level - 1 - TAUGHT.length;
   const chapter = Math.floor(beyond / PER_CHAPTER);
   const wave = (beyond % PER_CHAPTER) / (PER_CHAPTER - 1);
-  const dice = new Dice(0xe7d1e55, level);
+  let dice = new Dice(0xe7d1e55, level);
   // each chapter starts with a breath and ends above the one before
   const height = towards(chapter + wave, 5);
-  const ease = (32 - 28 * height) * (1 - 0.72 * wave) + 0.5;
   const petals = Math.round(31 + 9 * height + (10 + 6 * height) * wave);
   const colors = petals < 34 ? 4 : petals < 46 || dice.chance(0.5) ? 5 : 6;
   const deeper = { palette: 6 };
+  if (take) dice = new Dice(0xe7d1e55, level, take);
 
-  // now and then a flower without the table, for a change of pace
   const step = beyond % PER_CHAPTER;
-  if (step === 3)
-    return {
-      ...order(petals + 3, 5, 8, 14, ease + 4),
-      ...deeper,
-    };
-  if (step === 7)
-    return { ...sort(petals, colors, 6, 12, 14, ease + 4), ...deeper };
+  const ease = easeOf(chapter, step);
+
+  // now and then a flower without the table, for a change of pace: as long as
+  // it can be as hard as it should
+  if (step === 3 && ease > 10)
+    return { ...order(petals + 3, 5, 8, 14, ease), ...deeper };
+  if (step === 7 && ease > 2)
+    return { ...sort(petals, colors, 6, 12, 14, ease), ...deeper };
 
   const loose = petals < 36 ? 5 : petals < 42 ? 6 : petals < 49 ? 7 : 8;
   const wide = petals >= 45 && dice.chance(0.5);
@@ -227,12 +256,14 @@ function endless(level: number): Plan {
     ...more,
     ...deeper,
     spools: wide ? 4 : 3,
-    hoopSeats: dice.pick(height > 0.4 ? [14, 14, 16] : [14, 16, 16]),
+    hoopSeats: dice.pick(
+      ease < 1 ? [12, 12, 14] : height > 0.4 ? [14, 14, 16] : [14, 16, 16],
+    ),
   });
 }
 
-export const planOf = (level: number): Plan =>
-  TAUGHT[level - 1] ?? endless(level);
+export const planOf = (level: number, take = 0): Plan =>
+  TAUGHT[level - 1] ?? endless(level, take);
 
 /** Flower of the day: always demanding, never desperate. */
 export function planOfDay(dice: Dice): Plan {

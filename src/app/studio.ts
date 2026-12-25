@@ -1,5 +1,7 @@
 import type { LevelId } from "../generator/garden.ts";
-import { levelFrom, type Level } from "../generator/level.ts";
+import { levelFrom, type Find, type Level } from "../generator/level.ts";
+import { PER_CHAPTER } from "../generator/plan.ts";
+import { READY } from "../generator/ready.ts";
 import type { Board, Move, State } from "../rules/types.ts";
 import type { Hint } from "../solver/hint.ts";
 import type { Answer, Task } from "../worker/studio.worker.ts";
@@ -38,10 +40,20 @@ class Bench {
 const now = new Bench();
 const later = new Bench();
 
+/** The first levels were looked for once and for all. */
+function readyFind(id: LevelId): Find | undefined {
+  if (typeof id === "string") return undefined;
+  const chapter = READY[Math.floor((id - 1) / PER_CHAPTER)];
+  const find = chapter?.split(" ")[(id - 1) % PER_CHAPTER]?.split(".");
+  return (
+    find && { attempt: parseInt(find[0]!, 36), par: parseInt(find[1]!, 36) }
+  );
+}
+
 const underway = new Map<LevelId, Promise<Level>>();
 
 function make(bench: Bench, id: LevelId): Promise<Level> {
-  const known = findOf(getSave(), id);
+  const known = readyFind(id) ?? findOf(getSave(), id);
   const ready = known && levelFrom(id, known);
   if (ready) return Promise.resolve(ready);
   let level = underway.get(id);

@@ -9,6 +9,7 @@ import {
 import { findLevel, levelFrom, type Level } from "../src/generator/level.ts";
 import { CHAPTERS } from "../src/generator/names.ts";
 import { PER_CHAPTER } from "../src/generator/plan.ts";
+import { READY } from "../src/generator/ready.ts";
 import { isComplete, isLegal, play, start } from "../src/rules/game.ts";
 import type { Color } from "../src/rules/types.ts";
 import { Solver } from "../src/solver/solver.ts";
@@ -24,11 +25,14 @@ function digest({ board, par }: Level): string {
   return (hash >>> 0).toString(16).padStart(8, "0");
 }
 
+/** Hard levels take their time to be found. */
+const SLOW = 60_000;
+
 describe("levels", () => {
   const some = [
     1, 2, 8, 13, 20, 24, 25, 31, 36, 37, 39, 44, 48, 49, 53, 57, 60,
   ];
-  const far = [61, 64, 68, 72, 100, 144, 311, 1200, 25_000];
+  const far = [61, 64, 68, 72, 100, 144, 311, 1200, 25_001];
 
   it.each([...some, ...far, "2026-12-24", "2027-02-28"])(
     "%s can be finished",
@@ -45,6 +49,7 @@ describe("levels", () => {
       expect(par).toBeGreaterThan(0);
       expect(par).toBeLessThanOrEqual(moves.length);
     },
+    SLOW,
   );
 
   it("have exactly the thread the flower needs", () => {
@@ -83,17 +88,36 @@ describe("levels", () => {
    * If this fails, the levels of everybody have changed. When it is on
    * purpose, raise EDITION and write down the new ones.
    */
-  it("never change", () => {
-    expect(EDITION).toBe(1);
-    expect(
-      Object.fromEntries(
-        [1, 12, 24, 36, 48, 60, 72, 150, "2026-12-24"].map((id) => [
-          id,
-          digest(make(id)),
-        ]),
-      ),
-    ).toMatchSnapshot();
-  });
+  it(
+    "never change",
+    () => {
+      expect(EDITION).toBe(2);
+      expect(
+        Object.fromEntries(
+          [1, 12, 24, 36, 48, 60, 72, 150, 504, "2026-12-24"].map((id) => [
+            id,
+            digest(make(id)),
+          ]),
+        ),
+      ).toMatchSnapshot();
+    },
+    SLOW,
+  );
+
+  it(
+    "are ready for the first thousand",
+    () => {
+      const ready = READY.flatMap((chapter) => chapter.split(" "));
+      expect(ready.length).toBeGreaterThanOrEqual(1000);
+      for (const id of [1, 60, 61, 72, 250, 440, 734]) {
+        const { attempt, par } = findLevel(id);
+        expect(ready[id - 1], `${id}: run pnpm ready`).toBe(
+          `${attempt.toString(36)}.${par.toString(36)}`,
+        );
+      }
+    },
+    SLOW,
+  );
 });
 
 describe("difficulty", () => {
@@ -101,10 +125,22 @@ describe("difficulty", () => {
     const ease = (chapter: number, step: number): number =>
       planFor(chapter * PER_CHAPTER + step + 1).ease;
     const last = PER_CHAPTER - 1;
-    for (let chapter = 5; chapter < 60; chapter++) {
+    for (let chapter = 5; chapter < 41; chapter++) {
       expect(ease(chapter + 1, 0)).toBeLessThan(ease(chapter, 0));
       expect(ease(chapter + 1, last)).toBeLessThan(ease(chapter, last));
       expect(ease(chapter + 1, 0)).toBeGreaterThan(ease(chapter, last));
+    }
+  });
+
+  it("goes between 0.1% and 0.01% from level 500 on", () => {
+    for (const chapter of [41, 60, 83, 2000]) {
+      const eases = Array.from(
+        { length: PER_CHAPTER },
+        (_, i) => planFor(chapter * PER_CHAPTER + i + 1).ease,
+      );
+      expect(eases[0]).toBeCloseTo(1, 2);
+      expect(eases[1]).toBeCloseTo(0.1, 3);
+      expect(eases.at(-1)).toBeCloseTo(0.01, 4);
     }
   });
 });

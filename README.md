@@ -30,22 +30,26 @@ Il livello 57 è lo stesso per tutti e per sempre, e non sta scritto da nessuna 
 | 5. Giardino  | Asole colorate, bottoni, fili velati                                                                 |
 | dal 6 in poi | Tutto insieme, un sesto colore e tavoli sempre più fitti                                             |
 
-La difficoltà è misurata: quante volte su cento arriva in fondo uno che gioca con buon senso ma non pensa mai alla mossa dopo e non torna indietro. Medie per capitolo, sui primi mille livelli (tutti creati e rigiocati fino in fondo con le regole del gioco):
+La difficoltà è misurata: quante volte su cento arriva in fondo uno che gioca con buon senso ma non pensa mai alla mossa dopo e non torna indietro. Per capitolo, sui primi mille livelli (tutti creati e rigiocati fino in fondo con le regole del gioco):
 
-| Livelli | Petali | Mosse, almeno | Finiti senza pensarci | L'ultimo del capitolo |
-| ------- | ------ | ------------- | --------------------- | --------------------- |
-| 1-12    | 28     | 5             | 64%                   | 32%                   |
-| 13-24   | 28     | 9             | 58%                   | 16%                   |
-| 25-36   | 28     | 10            | 56%                   | 12%                   |
-| 37-48   | 31     | 11            | 47%                   | 13%                   |
-| 49-60   | 31     | 12            | 45%                   | 9%                    |
-| 61-72   | 37     | 13            | 20%                   | 9%                    |
-| 133-144 | 43     | 16            | 13%                   | 3%                    |
-| 241-252 | 45     | 16            | 8%                    | 3%                    |
-| 481-492 | 48     | 17            | 7%                    | 2%                    |
-| 985-996 | 47     | 16            | 6%                    | 2%                    |
+| Livelli  | Petali | Mosse, almeno | Il primo | Il livello medio | L'ultimo |
+| -------- | ------ | ------------- | -------- | ---------------- | -------- |
+| 1-12     | 28     | 5             | 100%     | 63%              | 32%      |
+| 13-24    | 28     | 9             | 100%     | 57%              | 16%      |
+| 25-36    | 28     | 10            | 100%     | 51%              | 12%      |
+| 37-48    | 31     | 11            | 98%      | 47%              | 13%      |
+| 49-60    | 31     | 12            | 81%      | 38%              | 9%       |
+| 61-72    | 37     | 13            | 35%      | 18%              | 8%       |
+| 133-144  | 43     | 16            | 19%      | 5%               | 3%       |
+| 241-252  | 45     | 18            | 9%       | 1%               | 0,7%     |
+| 361-372  | 46     | 18            | 4%       | 0,2%             | 0,09%    |
+| 493-504  | 46     | 19            | 1,3%     | 0,04%            | 0,15%    |
+| 721-732  | 46     | 20            | 0,9%     | 0,06%            | 0,01%    |
+| 997-1008 | 47     | 20            | 1,3%     | 0,05%            | 0,05%    |
 
-I livelli sono infiniti, la difficoltà no: lo schermo di un telefono tiene al massimo una sessantina di petali, otto fili sul tavolo e quattro rocchetti. Cresce in fretta fino al livello 250 circa, poi quasi si ferma.
+Scende fino al livello 500. Da lì ogni capitolo comincia con un respiro, intorno all'1%, e poi va dallo 0,1% allo 0,01%. È una misura di massima: vicino allo 0,01% si contano una decina di vittorie su centomila partite. Lo schermo di un telefono tiene al massimo una sessantina di petali, otto fili sul tavolo e quattro rocchetti: quello che cresce sono le trappole, non la lunghezza.
+
+I primi mille livelli sono già stati cercati (`src/generator/ready.ts`, 5 KB). Dopo, li cerca il telefono mentre si gioca quello prima.
 
 ## Provarlo
 
@@ -62,6 +66,7 @@ pnpm dev
 | `pnpm preview`                               | Prova la versione costruita                                                                          |
 | `pnpm test`                                  | Regole, risolutore, generatore, trascinamento, impaginazione                                         |
 | `pnpm typecheck`, `pnpm lint`, `pnpm format` | Il solito                                                                                            |
+| `pnpm ready`                                 | Cerca di nuovo i primi mille livelli e li scrive (mezz'ora): serve dopo ogni modifica al generatore  |
 | `pnpm curve 1 72`                            | Crea i livelli da 1 a 72 e stampa quanto sono difficili                                              |
 
 Si arriva a qualunque fiore dall'indirizzo, anche senza aver fatto quelli prima: `#/fiore/200`, `#/giorno` (il fiore del giorno, uguale per tutti), `#/giorno/2026-12-24`. `#/capitolo/3` apre un capitolo già raggiunto.

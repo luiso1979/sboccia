@@ -472,6 +472,12 @@ canvas {
   margin-top: 12px;
 }
 
+.guide p.version {
+  margin-top: 32px;
+  font-size: 15px;
+  text-align: center;
+}
+
 /* a phone on its side: the collection scrolls */
 @media (max-height: 460px) {
   .collection {

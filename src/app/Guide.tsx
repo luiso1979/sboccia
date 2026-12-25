@@ -1,3 +1,4 @@
+import { version } from "../../package.json";
 import { flowersOf } from "../generator/garden.ts";
 import type { Color } from "../rules/types.ts";
 import { LivingFlower } from "../theme/bloom.ts";
@@ -164,6 +165,7 @@ export function Guide() {
       </p>
       {met.length < ITEMS.length && <p>Il resto lo trovi andando avanti.</p>}
       {way && <Installing way={way} />}
+      <p className="version">Versione {version}</p>
     </main>
   );
 }

@@ -41,3 +41,34 @@ Online su https://luiso1979.github.io/sboccia/: ogni push su `main` va in pubbli
 ## Comandi
 
 `pnpm dev`, `pnpm build`, `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm curve [da] [a] [passo]`, `pnpm ready [livelli]`.
+
+`pnpm curve` cerca davvero ogni livello: dal 61 in poi conta qualche secondo ciascuno. Vicino allo 0,01% la misura si basa su una decina di vittorie, quindi è di massima.
+
+## Decisioni di Luis
+
+- La grafica è Ricamo, scelta tra tre proposte. Minimale, sobria, bella da guardare.
+- Livelli generati, mai fatti a mano: infiniti, sempre più difficili, sempre risolvibili.
+- La difficoltà si misura con «finiti senza pensarci» (`casualWins`). Scende fino allo 0,01% al livello 500; da lì ogni capitolo va dallo 0,1% allo 0,01%, con il primo livello di respiro intorno all'1%. I livelli 1-60 insegnano il gioco e non cambiano.
+- PWA su GitHub Pages. Licenza PolyForm Noncommercial, come Battiscopa.
+- La versione si legge in fondo a «Come si gioca» e viene da `package.json`.
+
+## Pubblicare
+
+1. Alza `version` in `package.json`, commit `chore: release X.Y.Z`, tag `vX.Y.Z`.
+2. `git push origin main vX.Y.Z`. Il push va in pubblico: chiedi prima a Luis.
+3. `.github/workflows/pages.yml` ripete i controlli e pubblica in circa un minuto. Se un controllo fallisce resta online la versione di prima.
+
+I commit usano l'email personale, già impostata in questo repository. Quelli fatti caricando file dal sito di GitHub prendono invece quella di lavoro: da evitare.
+
+## Trappole già trovate
+
+- **Aggiornamenti.** Chi ha l'app aperta usa ancora i file vecchi. Attivare subito la versione nuova glieli toglie, e in Chrome una richiesta partita nello stesso istante la blocca per minuti: da qui l'attesa in `app/version.ts`.
+- **Risolutore.** Un rocchetto vuoto vale l'altro solo quando il tavolo è vuoto: prima contano le asole.
+- **Generatore.** Alcune combinazioni di ostacoli, su certi fiori, non danno quasi mai tavoli risolvibili: per questo `take` ne prova altre.
+- **Ordine sul tavolo.** Legare due fili non serve mai da solo: serve per i capi sfilacciati.
+- **Schermi larghi e telefono di lato.** Hanno un'altra impaginazione: dopo ogni modifica a `game/layout.ts` o agli stili guarda anche 844 × 390 e 1500 × 800.
+- **Safari.** Niente `ctx.filter`, `ctx.reset()` o `OffscreenCanvas`.
+
+## Mai provato
+
+Un telefono vero: trascinamento, suoni, installazione su iPhone e passaggio dei fiori da Safari con il cookie. Il resto è stato provato con tocchi simulati in Chrome e in parte su WebKit; quegli script non sono nel progetto.

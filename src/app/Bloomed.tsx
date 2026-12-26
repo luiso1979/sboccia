@@ -5,6 +5,7 @@ import type { Color } from "../rules/types.ts";
 import { DYES, INK } from "../theme/palette.ts";
 import { isFramed } from "./framed.ts";
 import { Icon } from "./Icon.tsx";
+import { isApp, publicUrl, shareFromApp } from "./native.ts";
 import { to } from "./route.ts";
 import { ofDay, shareText, verdict } from "./words.ts";
 
@@ -165,8 +166,12 @@ function ShareButton(props: {
   const { id, name, moves, isSmall } = props;
   const [isCopied, setCopied] = useState(false);
   const share = async (): Promise<void> => {
-    const url = new URL(to.level(id), location.href).href;
+    const url = publicUrl(to.level(id));
     const text = shareText(id, name, moves);
+    if (isApp) {
+      await shareFromApp(text, url);
+      return;
+    }
     try {
       if (navigator.canShare?.({ text, url })) {
         await navigator.share({ title: "Sboccia", text, url });

@@ -1,4 +1,6 @@
 dist/
+dist-app/
+android/
 coverage/
 pnpm-lock.yaml
 LICENSE.md

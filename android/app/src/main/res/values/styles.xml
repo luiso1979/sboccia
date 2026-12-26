@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- light also when the phone is in dark mode: there is only one cloth -->
+    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/cloth</item>
+    </style>
+
+    <!-- BridgeActivity puts this one on, once the page is there -->
+    <style name="AppTheme.NoActionBar" />
+
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/cloth</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_flower</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>

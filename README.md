@@ -60,14 +60,15 @@ pnpm dev
 
 `pnpm dev` risponde anche in rete locale: dal telefono apri l'indirizzo che stampa.
 
-| Comando                                      | A cosa serve                                                                                         |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `pnpm build`                                 | Costruisce `dist/`: file statici, percorsi relativi, va bene in qualunque cartella di qualunque sito |
-| `pnpm preview`                               | Prova la versione costruita                                                                          |
-| `pnpm test`                                  | Regole, risolutore, generatore, trascinamento, impaginazione                                         |
-| `pnpm typecheck`, `pnpm lint`, `pnpm format` | Il solito                                                                                            |
-| `pnpm ready`                                 | Cerca di nuovo i primi mille livelli e li scrive (mezz'ora): serve dopo ogni modifica al generatore  |
-| `pnpm curve 1 72`                            | Crea i livelli da 1 a 72 e stampa quanto sono difficili                                              |
+| Comando                                      | A cosa serve                                                                                                                            |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm build`                                 | Costruisce `dist/`: file statici, percorsi relativi, va bene in qualunque cartella di qualunque sito                                    |
+| `pnpm apk`                                   | Costruisce l'app Android in `android/app/build/outputs/apk/debug/app-debug.apk`: servono Node 24, Java 21 o più recente e l'SDK Android |
+| `pnpm preview`                               | Prova la versione costruita                                                                                                             |
+| `pnpm test`                                  | Regole, risolutore, generatore, trascinamento, impaginazione                                                                            |
+| `pnpm typecheck`, `pnpm lint`, `pnpm format` | Il solito                                                                                                                               |
+| `pnpm ready`                                 | Cerca di nuovo i primi mille livelli e li scrive (mezz'ora): serve dopo ogni modifica al generatore                                     |
+| `pnpm curve 1 72`                            | Crea i livelli da 1 a 72 e stampa quanto sono difficili                                                                                 |
 
 Si arriva a qualunque fiore dall'indirizzo, anche senza aver fatto quelli prima: `#/fiore/200`, `#/giorno` (il fiore del giorno, uguale per tutti), `#/giorno/2026-12-24`. `#/capitolo/3` apre un capitolo già raggiunto.
 
@@ -81,6 +82,10 @@ Ogni push su `main` passa controlli e test e va online da solo su GitHub Pages (
 - **iPhone e iPad.** Condividi, poi Aggiungi alla schermata Home. L'app installata parte con una memoria sua, separata da Safari: i fiori già fatti la raggiungono con un cookie, da iOS 17.2 in poi.
 
 Una versione nuova si scarica in silenzio ed entra quando si è nella raccolta, non a metà di un fiore.
+
+## App Android
+
+Lo stesso gioco dentro un'app, con [Capacitor](https://capacitorjs.com/): i file stanno tutti nel pacchetto e i fiori fatti restano nell'app, separati da quelli del sito. Per provarla, `pnpm apk` e poi `adb install -r` del file che ha costruito, con il telefono collegato e il debug USB acceso.
 
 ## Com'è fatto
 

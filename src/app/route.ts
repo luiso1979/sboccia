@@ -41,6 +41,13 @@ export const to = {
 let hash = location.hash;
 let route = parse(hash);
 
+/** Up to the collection; `false` if that is where we are. */
+export function goBack(): boolean {
+  if (parse(location.hash).page === "collection") return false;
+  location.hash = to.collection;
+  return true;
+}
+
 export const useRoute = (): Route =>
   useSyncExternalStore(
     (listener) => {

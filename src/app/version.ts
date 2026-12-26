@@ -1,9 +1,11 @@
 import { isFramed } from "./framed.ts";
+import { isApp } from "./native.ts";
 
 /**
  * The service worker keeps the whole game on the phone. A new version waits
  * until nobody is embroidering, because it starts the page again and throws
- * away files that the old one may still ask for.
+ * away files that the old one may still ask for. The app is renewed by the
+ * store instead.
  */
 let registration: ServiceWorkerRegistration | null = null;
 let isIdle = false;
@@ -52,7 +54,7 @@ async function keepUp(): Promise<void> {
   });
 }
 
-if (import.meta.env.PROD && !isFramed && "serviceWorker" in navigator)
+if (import.meta.env.PROD && !isApp && !isFramed && "serviceWorker" in navigator)
   addEventListener("load", () => {
     // without it the game works all the same, as long as there is a network
     keepUp().catch(() => undefined);

@@ -280,7 +280,9 @@ canvas {
 
 .play {
   position: fixed;
-  inset: var(--top) 0 var(--bottom);
+  /* with the phone on its side, the camera and the buttons are at the sides */
+  inset: var(--top) env(safe-area-inset-right, 0px) var(--bottom)
+    env(safe-area-inset-left, 0px);
   max-width: 940px;
   margin: 0 auto;
   overflow: hidden;

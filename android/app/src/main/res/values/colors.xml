@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- CLOTH in src/theme/palette.ts -->
+    <color name="cloth">#B7C5CD</color>
+</resources>

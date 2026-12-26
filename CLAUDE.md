@@ -11,7 +11,7 @@ Online su https://luiso1979.github.io/sboccia/: ogni push su `main` va in pubbli
 3. **Le regole non sanno nulla della grafica.** L'esito di una mossa è già deciso quando l'animazione parte. `game/scene.ts` racconta soltanto.
 4. **Una sola misura.** Una casella, un giro, un posto, un petalo. Nessun numero sullo schermo di gioco, tranne quello del livello sulla sua targhetta (`app/Tag.tsx`).
 5. **Niente timer, niente vite, annulla sempre.**
-6. **Tutto in casa.** Nessuna richiesta ad altri siti, nessun CDN. Percorsi relativi, perché il gioco può stare in una sottocartella. L'unico indirizzo completo è quello di `og:image` in `index.html`: se il gioco cambia sito, cambia anche lui.
+6. **Tutto in casa.** Nessuna richiesta ad altri siti, nessun CDN. Percorsi relativi, perché il gioco può stare in una sottocartella. L'unico indirizzo completo è quello di `og:image` in `index.html`: se il gioco cambia sito, cambia anche lui, insieme a `SITE` in `app/native.ts` (i link mandati dall'app).
 7. **Funziona senza rete.** Tutto ciò che serve per giocare deve finire nella scorta del service worker (`globPatterns` in `vite.config.ts`).
 
 IMPORTANTE: Prima di toccare `rules/`, `solver/`, `generator/`, `app/save.ts` o `app/version.ts`, e per i bug che capitano solo ogni tanto, usa la skill `cuore` (`.claude/skills/cuore/`): alza l'effort a high per quel turno.
@@ -38,13 +38,14 @@ IMPORTANTE: Prima di toccare `rules/`, `solver/`, `generator/`, `app/save.ts` o 
 | PWA: manifesto, icone, immagini della finestra di installazione | `vite.config.ts` e `public/`; le schermate in `public/shots/` sono vere (390 × 780 a 2x) e vanno rifatte se cambia la grafica                                                                       |
 | Come si propone l'installazione                                 | `app/install.ts` e `app/Advice.tsx`                                                                                                                                                                 |
 | Quando entra una versione nuova                                 | `app/version.ts`                                                                                                                                                                                    |
+| App Android: tasto indietro, condivisione                       | `app/native.ts`, `capacitor.config.ts` e `android/`                                                                                                                                                 |
 | Che cosa passa da Safari alla schermata Home                    | `app/carried.ts`                                                                                                                                                                                    |
 
 IMPORTANTE: Prima di toccare `rules/`, `solver/`, `generator/`, `app/save.ts` o `app/version.ts`, e per i bug che capitano solo ogni tanto, usa la skill `cuore` (`.claude/skills/cuore/`): alza l'effort a high per quel turno.
 
 ## Comandi
 
-`pnpm dev`, `pnpm build`, `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm curve [da] [a] [passo]`, `pnpm ready [livelli]`.
+`pnpm dev`, `pnpm build`, `pnpm build:app`, `pnpm apk`, `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm curve [da] [a] [passo]`, `pnpm ready [livelli]`.
 
 `pnpm curve` cerca davvero ogni livello: dal 61 in poi conta qualche secondo ciascuno. Vicino allo 0,01% la misura si basa su una decina di vittorie, quindi è di massima.
 
@@ -71,8 +72,9 @@ I commit usano l'email personale, già impostata in questo repository. Quelli fa
 - **Generatore.** Alcune combinazioni di ostacoli, su certi fiori, non danno quasi mai tavoli risolvibili: per questo `take` ne prova altre.
 - **Ordine sul tavolo.** Legare due fili non serve mai da solo: serve per i capi sfilacciati.
 - **Schermi larghi e telefono di lato.** Hanno un'altra impaginazione: dopo ogni modifica a `game/layout.ts` o agli stili guarda anche 844 × 390 e 1500 × 800.
+- **App Android.** È lo stesso gioco con Capacitor, costruito con `--mode app` in `dist-app/`: `isApp` si decide lì, così nel sito non entra nulla dell'app. Niente service worker: aggiorna lo store. `appId` non si può più cambiare dopo la prima pubblicazione. La versione viene da `package.json` (1.2.3 diventa 10203).
 - **Safari.** Niente `ctx.filter`, `ctx.reset()` o `OffscreenCanvas`.
 
 ## Mai provato
 
-Un telefono vero: trascinamento, suoni, installazione su iPhone e passaggio dei fiori da Safari con il cookie. Il resto è stato provato con tocchi simulati in Chrome e in parte su WebKit; quegli script non sono nel progetto.
+Un telefono vero: trascinamento, suoni, app Android (provata solo sull'emulatore, Android 16), installazione su iPhone e passaggio dei fiori da Safari con il cookie. Il resto è stato provato con tocchi simulati in Chrome e in parte su WebKit; quegli script non sono nel progetto.

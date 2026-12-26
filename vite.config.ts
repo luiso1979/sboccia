@@ -17,12 +17,16 @@ const shot = (name: string, sizes: string, label: string) => ({
   label,
 });
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   // relative links only: it works in any folder of any site
   base: "./",
+  // the pages for the Android app, apart from those for the site
+  build: { outDir: mode === "app" ? "dist-app" : "dist" },
   plugins: [
     react(),
     VitePWA({
+      // inside the app every file is already on the phone
+      disable: mode === "app",
       // src/app/version.ts registers it, and lets new versions in
       injectRegister: false,
       registerType: "prompt",
@@ -63,4 +67,4 @@ export default defineConfig({
     }),
   ],
   test: { include: ["test/**/*.test.ts"] },
-});
+}));

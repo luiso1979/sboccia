@@ -14,6 +14,8 @@ Online su https://luiso1979.github.io/sboccia/: ogni push su `main` va in pubbli
 6. **Tutto in casa.** Nessuna richiesta ad altri siti, nessun CDN. Percorsi relativi, perché il gioco può stare in una sottocartella. L'unico indirizzo completo è quello di `og:image` in `index.html`: se il gioco cambia sito, cambia anche lui.
 7. **Funziona senza rete.** Tutto ciò che serve per giocare deve finire nella scorta del service worker (`globPatterns` in `vite.config.ts`).
 
+IMPORTANTE: Prima di toccare `rules/`, `solver/`, `generator/`, `app/save.ts` o `app/version.ts`, e per i bug che capitano solo ogni tanto, usa la skill `cuore` (`.claude/skills/cuore/`): alza l'effort a high per quel turno.
+
 ## Convenzioni
 
 - TypeScript strict, `noUncheckedIndexedAccess`. Codice, commenti e commit in inglese (Conventional Commits), testi a schermo e indirizzi in italiano, tutti in `app/words.ts` tranne quelli delle singole schermate.
@@ -38,7 +40,7 @@ Online su https://luiso1979.github.io/sboccia/: ogni push su `main` va in pubbli
 | Quando entra una versione nuova                                 | `app/version.ts`                                                                                                                                                                                    |
 | Che cosa passa da Safari alla schermata Home                    | `app/carried.ts`                                                                                                                                                                                    |
 
-Prima di toccare `rules/`, `solver/`, `generator/`, `app/save.ts` o `app/version.ts`, e per i bug che capitano solo ogni tanto, usa la skill `cuore` (`.claude/skills/cuore/`): alza l'effort a high per quel turno.
+IMPORTANTE: Prima di toccare `rules/`, `solver/`, `generator/`, `app/save.ts` o `app/version.ts`, e per i bug che capitano solo ogni tanto, usa la skill `cuore` (`.claude/skills/cuore/`): alza l'effort a high per quel turno.
 
 ## Comandi
 

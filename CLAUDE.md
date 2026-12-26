@@ -38,6 +38,8 @@ Online su https://luiso1979.github.io/sboccia/: ogni push su `main` va in pubbli
 | Quando entra una versione nuova                                 | `app/version.ts`                                                                                                                                                                                    |
 | Che cosa passa da Safari alla schermata Home                    | `app/carried.ts`                                                                                                                                                                                    |
 
+Prima di toccare `rules/`, `solver/`, `generator/`, `app/save.ts` o `app/version.ts`, e per i bug che capitano solo ogni tanto, usa la skill `cuore` (`.claude/skills/cuore/`): alza l'effort a high per quel turno.
+
 ## Comandi
 
 `pnpm dev`, `pnpm build`, `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm format`, `pnpm curve [da] [a] [passo]`, `pnpm ready [livelli]`.

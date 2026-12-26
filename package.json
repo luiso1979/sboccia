@@ -1,7 +1,7 @@
 {
   "name": "sboccia",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Un rompicapo da ricamare, per il browser del telefono",
   "license": "PolyForm-Noncommercial-1.0.0",
   "type": "module",

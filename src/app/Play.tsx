@@ -13,6 +13,7 @@ import { to } from "./route.ts";
 import { finish, getSave, keepGame } from "./save.ts";
 import { sound } from "./sound.ts";
 import { askHint, prepare, prepareAhead } from "./studio.ts";
+import { Tag } from "./Tag.tsx";
 import { backBy, LESSONS, NOTICES, ofDay, progress } from "./words.ts";
 
 export function Play({ id }: { id: LevelId }) {
@@ -191,6 +192,7 @@ function Table({ level }: { level: Level }) {
         ) : (
           <h1>{flower.name}</h1>
         )}
+        {typeof id === "number" && <Tag level={id} />}
       </header>
       {layout && !isOver && (
         <>

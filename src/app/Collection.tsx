@@ -21,6 +21,7 @@ import { to, today } from "./route.ts";
 import { findOf, nextLevel, update, useSave, type Save } from "./save.ts";
 import { sound } from "./sound.ts";
 import { prepareAhead } from "./studio.ts";
+import { Tag } from "./Tag.tsx";
 import { doneOf } from "./words.ts";
 
 /** A chapter of the garden: twelve flowers, done or still to be. */
@@ -144,9 +145,13 @@ function Plot(props: {
   return isDone ? (
     <a href={to.level(level)} aria-label={`${flower.name}, fiore ${level}`}>
       <Drawing draw={drawFlat} />
+      <Tag level={level} />
     </a>
   ) : (
-    <Drawing draw={drawFlat} />
+    <>
+      <Drawing draw={drawFlat} />
+      <Tag level={level} />
+    </>
   );
 }
 
@@ -201,6 +206,7 @@ function OnTheHoop({ flower, level }: { flower: Flower; level: number }) {
       aria-label={`${flower.name}, fiore ${level}, da ${state ? "finire" : "cominciare"}`}
     >
       <Drawing draw={draw} />
+      <Tag level={level} />
     </a>
   );
 }
